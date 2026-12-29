@@ -99,3 +99,32 @@ class TriageResult(StrictModel):
         elif self.severity is None or not self.suspected_cause:
             raise ValueError("answered results must include severity and suspected_cause")
         return self
+
+
+class EvalCase(StrictModel):
+    id: str = Field(min_length=1)
+    alert: Alert
+    expected_severity: Optional[Severity] = None
+    expected_root_cause: Optional[str] = None
+    relevant_doc_ids: List[str]
+    is_unanswerable: bool
+    rationale: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def labels_must_match_answerability(self) -> "EvalCase":
+        if self.is_unanswerable:
+            if self.expected_severity is not None:
+                raise ValueError("unanswerable cases must not have expected_severity")
+            if self.expected_root_cause is not None:
+                raise ValueError("unanswerable cases must not have expected_root_cause")
+            if self.relevant_doc_ids:
+                raise ValueError("unanswerable cases must not cite relevant documents")
+        elif (
+            self.expected_severity is None
+            or not self.expected_root_cause
+            or not self.relevant_doc_ids
+        ):
+            raise ValueError(
+                "answerable cases need severity, root cause, and relevant documents"
+            )
+        return self
