@@ -29,18 +29,29 @@ The runbooks in `data/runbooks.json` are fictional examples created for this pro
 
 ## Evaluation set
 
-`evals/alerts.json` contains 25 labeled synthetic alerts: 20 answerable from the included documents and 5 deliberately unanswerable. Each answerable case has an expected severity, root cause, relevant document IDs, and rationale. Every unanswerable case has no expected cause or severity and cites no relevant documents.
+`evals/alerts.json` contains 25 labeled synthetic alerts: 20 answerable from the included documents and 5 deliberately unanswerable. Each answerable case has an expected severity, root cause, relevant document IDs, and rationale. Outdated documents that should be warned about, not followed, are tracked separately in `should_warn_doc_ids`.
+
+The evaluation labels include severity rationale based on measured blast
+radius and user impact; alert impact is not a direct lookup for severity.
+Documents in `should_warn_doc_ids` are outdated guidance that should be
+flagged, not rewarded as relevant retrieval.
 
 Three cases are deliberately difficult:
 
-- `EVAL-004`: payment latency could point to either database or processor
-  problems; pool-wait and processor-timeout metrics distinguish them.
+- `EVAL-004`: payment latency could point to a processor or database problem;
+  high transaction lock waits, with normal pool-acquire and processor metrics,
+  point to a reporting-query lock.
 - `EVAL-007`: login failures overlap between expired signing keys and provider outages; provider timeouts and the absence of key mismatches matter.
-- `EVAL-018`: queue lag overlaps between poison-message retries and partition imbalance; retry counts and per-partition traffic distinguish the causes.
+- `EVAL-018`: queue lag could come from retries, partition skew, or excess
+  producer load; normal retries, balanced partitions, and doubled backfill
+  traffic point to the producer burst.
 
 ### Current limitations
 
-This is a small, synthetic, hand-authored benchmark, not a representative sample of production alerts. Some answerable alerts reuse wording from the source documents, and most unanswerable alerts describe entirely new topics; both can make retrieval and abstention look easier than they are in practice. Severity labels are subjective and have not been independently reviewed. Treat results as a starting point, not as evidence of production-level accuracy.
+This is a small, synthetic, hand-authored benchmark, not a representative
+sample of production alerts. The paraphrases and near-miss cases are still
+synthetic, and severity labels have not been independently reviewed. Treat
+results as a starting point, not as evidence of production-level accuracy.
 
 ## Data contracts
 
@@ -51,16 +62,25 @@ Pydantic models define the shape and basic validity rules for each record:
 - `Incident` records what happened previously, including severity, symptoms, root cause, and resolution steps.
 - `Runbook` contains service-specific guidance, symptoms, steps, and whether the guidance is current or outdated.
 - `TriageResult` is the assistant's response, with severity, suspected cause, suggested steps, cited document IDs, confidence from 0 to 1, and an explicit unknown state with a reason.
-- `EvalCase` pairs an alert with expected labels, relevant document IDs, and whether the case is answerable from the available data.
+- `EvalCase` pairs an alert with expected labels, relevant document IDs,
+  warning-only document IDs, and whether the case is answerable from the
+  available data.
 
 Pydantic validates records against these contracts so malformed inputs and
 responses can be caught by the application.
 
 ## Validation
 
-Install the dependencies and run the model tests:
+Python 3.11 or newer is required. The project development version is recorded
+in `.python-version`. Create a virtual environment with that Python version,
+then install dependencies and run the tests:
 
 ```bash
-python3 -m pip install -r requirements.txt
-PYTHONPATH=src python3 -m unittest discover -s tests
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+PYTHONPATH=src python -m unittest discover -s tests
 ```
+
+If you use a different Python 3.11+ version, replace `python3.13` with its
+executable name.

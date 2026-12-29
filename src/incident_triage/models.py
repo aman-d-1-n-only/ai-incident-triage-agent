@@ -107,11 +107,14 @@ class EvalCase(StrictModel):
     expected_severity: Optional[Severity] = None
     expected_root_cause: Optional[str] = None
     relevant_doc_ids: List[str]
+    should_warn_doc_ids: List[str] = Field(default_factory=list)
     is_unanswerable: bool
     rationale: str = Field(min_length=1)
 
     @model_validator(mode="after")
     def labels_must_match_answerability(self) -> "EvalCase":
+        if set(self.relevant_doc_ids) & set(self.should_warn_doc_ids):
+            raise ValueError("a document cannot be both relevant and warning-only")
         if self.is_unanswerable:
             if self.expected_severity is not None:
                 raise ValueError("unanswerable cases must not have expected_severity")
