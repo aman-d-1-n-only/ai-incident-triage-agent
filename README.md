@@ -40,12 +40,7 @@ Three cases are deliberately difficult:
 
 ### Current limitations
 
-This is a small, synthetic, hand-authored benchmark, not a representative sample
-of production alerts. Some answerable alerts reuse wording from the source
-documents, and most unanswerable alerts describe entirely new topics; both can
-make retrieval and abstention look easier than they are in practice. Severity
-labels are subjective and have not been independently reviewed. Treat results
-as a starting point, not as evidence of production-level accuracy.
+This is a small, synthetic, hand-authored benchmark, not a representative sample of production alerts. Some answerable alerts reuse wording from the source documents, and most unanswerable alerts describe entirely new topics; both can make retrieval and abstention look easier than they are in practice. Severity labels are subjective and have not been independently reviewed. Treat results as a starting point, not as evidence of production-level accuracy.
 
 ## Data contracts
 
