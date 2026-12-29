@@ -25,7 +25,7 @@ incidents, suggested steps, cited document IDs, confidence, and an explicit
 
 ## Synthetic data
 
-The runbooks in `data/runbooks.json` are fictional examples created for this project. They cover five services and include a few explicitly outdated documents so triage must consider document freshness as well as symptom similarity.
+The runbooks in `data/runbooks.json` are fictional examples created for this project. They cover five services and include a few explicitly outdated documents so triage must consider document freshness as well as symptom similarity. `data/incidents.json` contains 30 fictional past incidents. Some incidents have overlapping symptoms but different root causes, so symptom similarity alone is not enough to identify the right explanation.
 
 ## Data contracts
 

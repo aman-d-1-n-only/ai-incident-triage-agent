@@ -1,0 +1,302 @@
+[
+  {
+    "id": "INC-001",
+    "service": "payments-api",
+    "title": "Payment latency from leaked database connections",
+    "occurred_at": "2026-11-18T14:05:00Z",
+    "severity": "SEV2",
+    "symptoms": ["payment request latency above baseline", "database pool wait time elevated"],
+    "root_cause": "A connection cleanup regression leaked database connections on one payments-api instance until its pool was exhausted.",
+    "resolution_steps": ["Removed the affected instance from rotation after on-call approval.", "Restarted it after checking for in-flight transactions.", "Rolled back the connection cleanup change."]
+  },
+  {
+    "id": "INC-002",
+    "service": "payments-api",
+    "title": "Payment latency from processor slowdown",
+    "occurred_at": "2026-10-09T07:40:00Z",
+    "severity": "SEV2",
+    "symptoms": ["payment request latency above baseline", "processor timeout rate elevated"],
+    "root_cause": "The primary payment processor had a regional latency increase while the payments database pool remained healthy.",
+    "resolution_steps": ["Confirmed the slowdown in processor-specific metrics.", "The incident commander approved routing eligible traffic to the secondary processor.", "Returned traffic after the processor recovered."]
+  },
+  {
+    "id": "INC-003",
+    "service": "payments-api",
+    "title": "Duplicate attempts from legacy retry worker",
+    "occurred_at": "2026-08-02T12:20:00Z",
+    "severity": "SEV1",
+    "symptoms": ["duplicate payment attempts", "retry count above baseline"],
+    "root_cause": "A legacy retry worker replayed timed-out requests without the current idempotency token.",
+    "resolution_steps": ["Paused the legacy worker with the payments on-call.", "Used the approved reconciliation process to identify duplicate attempts.", "Shipped a guarded retry fix and verified idempotency."]
+  },
+  {
+    "id": "INC-004",
+    "service": "payments-api",
+    "title": "Payment failures from database lock contention",
+    "occurred_at": "2026-06-13T18:30:00Z",
+    "severity": "SEV2",
+    "symptoms": ["payment request latency above baseline", "database transaction wait time elevated"],
+    "root_cause": "A reporting query held locks on a shared payment table longer than expected.",
+    "resolution_steps": ["Identified the blocking query with the database on-call.", "Cancelled the approved reporting job.", "Added a query timeout and separated the reporting workload."]
+  },
+  {
+    "id": "INC-005",
+    "service": "payments-api",
+    "title": "Payment processor errors from expired client certificate",
+    "occurred_at": "2026-04-27T04:15:00Z",
+    "severity": "SEV2",
+    "symptoms": ["processor requests rejected", "TLS handshake errors"],
+    "root_cause": "The payments-api client certificate for one processor integration expired before its scheduled rotation.",
+    "resolution_steps": ["Verified certificate expiry against processor handshake errors.", "Rotated the certificate through the approved secret-management workflow.", "Added an expiry alert."]
+  },
+  {
+    "id": "INC-006",
+    "service": "payments-api",
+    "title": "Payment API saturation after traffic burst",
+    "occurred_at": "2026-03-05T09:10:00Z",
+    "severity": "SEV3",
+    "symptoms": ["payment request latency above baseline", "request volume sharply increased"],
+    "root_cause": "A partner retry burst raised payment request volume above the service's autoscaling response window.",
+    "resolution_steps": ["Confirmed the request burst by partner and idempotency key.", "Scaled within the approved capacity limit.", "Coordinated retry backoff with the partner."]
+  },
+  {
+    "id": "INC-007",
+    "service": "auth-service",
+    "title": "Login failures from expired signing key",
+    "occurred_at": "2026-11-20T02:00:00Z",
+    "severity": "SEV1",
+    "symptoms": ["login failures", "issuer key ID not present in published key set"],
+    "root_cause": "A signing key expired before the replacement key was published to the token issuer.",
+    "resolution_steps": ["Confirmed the missing key ID in issuer metadata.", "Identity on-call completed the approved key rotation.", "Verified token validation from each region."]
+  },
+  {
+    "id": "INC-008",
+    "service": "auth-service",
+    "title": "Login failures during identity-provider outage",
+    "occurred_at": "2026-10-30T11:45:00Z",
+    "severity": "SEV1",
+    "symptoms": ["login failures", "identity-provider request timeouts"],
+    "root_cause": "The external identity provider timed out in two regions; signing keys and local token validation were healthy.",
+    "resolution_steps": ["Compared provider latency with auth-service failures.", "Escalated to the provider owner.", "Confirmed recovery before closing the incident."]
+  },
+  {
+    "id": "INC-009",
+    "service": "auth-service",
+    "title": "Token rejection caused by clock skew",
+    "occurred_at": "2026-09-07T06:25:00Z",
+    "severity": "SEV2",
+    "symptoms": ["token validation failures", "token not-yet-valid errors on one host group"],
+    "root_cause": "Time synchronization drift on a host group caused valid tokens to appear not yet valid.",
+    "resolution_steps": ["Compared host clocks with the trusted time source.", "Repaired time synchronization on affected hosts.", "Added clock-drift monitoring."]
+  },
+  {
+    "id": "INC-010",
+    "service": "auth-service",
+    "title": "Authentication errors after configuration rollout",
+    "occurred_at": "2026-07-16T15:10:00Z",
+    "severity": "SEV2",
+    "symptoms": ["login failures", "authentication errors increased after deployment"],
+    "root_cause": "A configuration rollout set the audience claim to a value rejected by one relying service.",
+    "resolution_steps": ["Correlated the error increase with the config rollout.", "Rolled back the audience setting.", "Added a cross-service config validation check."]
+  },
+  {
+    "id": "INC-011",
+    "service": "auth-service",
+    "title": "Login throttling from client retry storm",
+    "occurred_at": "2026-05-22T13:35:00Z",
+    "severity": "SEV3",
+    "symptoms": ["login rate-limit responses", "repeated requests from a small client set"],
+    "root_cause": "A mobile client release retried failed login requests without backoff and triggered auth rate limits.",
+    "resolution_steps": ["Identified the client release from request metadata.", "Coordinated a client-side backoff fix.", "Applied existing rate-limit policy without disabling protections."]
+  },
+  {
+    "id": "INC-012",
+    "service": "auth-service",
+    "title": "Auth errors from exhausted database connections",
+    "occurred_at": "2026-03-18T20:00:00Z",
+    "severity": "SEV2",
+    "symptoms": ["login failures", "database connection errors from auth-service"],
+    "root_cause": "An analytics job consumed the auth database connection budget.",
+    "resolution_steps": ["Confirmed pool exhaustion and analytics connection usage.", "Stopped the job with database-owner approval.", "Reserved a separate connection budget for analytics."]
+  },
+  {
+    "id": "INC-013",
+    "service": "redis-cache",
+    "title": "Cache misses from memory evictions",
+    "occurred_at": "2026-11-09T05:50:00Z",
+    "severity": "SEV2",
+    "symptoms": ["Redis memory utilization high", "key eviction rate increased"],
+    "root_cause": "A new session-key prefix grew unexpectedly and pushed Redis above its configured memory limit.",
+    "resolution_steps": ["Identified the growing key prefix using approved key statistics.", "The cache owner applied the reviewed retention change.", "Verified eviction and memory metrics returned to baseline."]
+  },
+  {
+    "id": "INC-014",
+    "service": "redis-cache",
+    "title": "Redis timeouts from network retransmits",
+    "occurred_at": "2026-10-04T17:20:00Z",
+    "severity": "SEV2",
+    "symptoms": ["Redis connection errors", "timeouts across multiple clients"],
+    "root_cause": "Network packet loss in one availability zone caused client timeouts to healthy Redis nodes.",
+    "resolution_steps": ["Compared errors by zone and Redis node health.", "Network on-call repaired the affected path.", "Verified retransmits and client timeouts cleared."]
+  },
+  {
+    "id": "INC-015",
+    "service": "redis-cache",
+    "title": "Cache slowdown from a hot key",
+    "occurred_at": "2026-08-25T10:05:00Z",
+    "severity": "SEV3",
+    "symptoms": ["Redis latency elevated", "one key receives disproportionate traffic"],
+    "root_cause": "A single popular configuration key concentrated read traffic on one Redis shard.",
+    "resolution_steps": ["Confirmed skew using per-key and per-shard metrics.", "Application owners added bounded local caching.", "Verified shard load returned to normal."]
+  },
+  {
+    "id": "INC-016",
+    "service": "redis-cache",
+    "title": "Redis evictions after memory configuration drift",
+    "occurred_at": "2026-07-03T08:40:00Z",
+    "severity": "SEV2",
+    "symptoms": ["Redis memory utilization high", "key eviction rate increased after configuration change"],
+    "root_cause": "A configuration rollout lowered maxmemory on a subset of Redis nodes.",
+    "resolution_steps": ["Compared node configuration with the approved baseline.", "Reverted the incorrect maxmemory setting.", "Added configuration-drift detection."]
+  },
+  {
+    "id": "INC-017",
+    "service": "redis-cache",
+    "title": "Redis connection errors during managed failover",
+    "occurred_at": "2026-05-14T01:25:00Z",
+    "severity": "SEV2",
+    "symptoms": ["Redis connection errors", "replica promotion event"],
+    "root_cause": "A managed failover promoted a replica while a subset of clients retained stale connection targets.",
+    "resolution_steps": ["Confirmed failover from managed-cluster events.", "Application owners refreshed connections using the supported client mechanism.", "Verified all clients targeted the active endpoint."]
+  },
+  {
+    "id": "INC-018",
+    "service": "redis-cache",
+    "title": "Redis client failures from credential rotation mismatch",
+    "occurred_at": "2026-02-12T16:00:00Z",
+    "severity": "SEV2",
+    "symptoms": ["Redis authentication errors", "failures limited to newly deployed clients"],
+    "root_cause": "A client deployment used the new Redis credential before it had propagated to all cluster nodes.",
+    "resolution_steps": ["Compared deployment time with credential propagation events.", "Coordinated the approved credential rollout order.", "Confirmed authentication succeeded across all nodes."]
+  },
+  {
+    "id": "INC-019",
+    "service": "event-queue",
+    "title": "Consumer lag from poison-message retry loop",
+    "occurred_at": "2026-11-15T19:30:00Z",
+    "severity": "SEV2",
+    "symptoms": ["consumer lag increasing", "one message repeatedly retried"],
+    "root_cause": "A malformed event caused one consumer to retry the same message without reaching the dead-letter threshold.",
+    "resolution_steps": ["Matched repeated retries to a single message ID.", "Message owner reviewed the redacted payload.", "Used the approved dead-letter workflow and corrected retry accounting."]
+  },
+  {
+    "id": "INC-020",
+    "service": "event-queue",
+    "title": "Queue lag from broker partition imbalance",
+    "occurred_at": "2026-10-21T03:15:00Z",
+    "severity": "SEV2",
+    "symptoms": ["consumer lag increasing", "partition traffic uneven"],
+    "root_cause": "A broker maintenance event left partition leadership concentrated on one broker.",
+    "resolution_steps": ["Compared per-partition lag and broker leader distribution.", "Broker on-call restored balanced leadership.", "Verified lag drained evenly."]
+  },
+  {
+    "id": "INC-021",
+    "service": "event-queue",
+    "title": "Lag after consumer release reduced processing capacity",
+    "occurred_at": "2026-08-17T12:45:00Z",
+    "severity": "SEV2",
+    "symptoms": ["consumer lag increasing", "consumer processing rate fell after deployment"],
+    "root_cause": "A consumer release added synchronous enrichment work and reduced throughput.",
+    "resolution_steps": ["Correlated throughput drop with the consumer deployment.", "Rolled back using the standard release process.", "Moved enrichment off the synchronous processing path."]
+  },
+  {
+    "id": "INC-022",
+    "service": "event-queue",
+    "title": "Broker write failures from disk pressure",
+    "occurred_at": "2026-06-06T22:10:00Z",
+    "severity": "SEV1",
+    "symptoms": ["broker write errors", "broker disk utilization near capacity"],
+    "root_cause": "A broker disk filled after an abnormal retention increase.",
+    "resolution_steps": ["Broker on-call confirmed disk pressure and retention change.", "Restored the approved retention configuration.", "Verified broker writes recovered and disk alerts cleared."]
+  },
+  {
+    "id": "INC-023",
+    "service": "event-queue",
+    "title": "Consumer group disconnects from expired credentials",
+    "occurred_at": "2026-04-11T07:05:00Z",
+    "severity": "SEV2",
+    "symptoms": ["consumer group disconnects", "broker authentication failures"],
+    "root_cause": "The consumer credential expired after its rotation job failed.",
+    "resolution_steps": ["Verified authentication failures and credential expiry.", "Rotated credentials through the approved workflow.", "Added an alert for missed rotation jobs."]
+  },
+  {
+    "id": "INC-024",
+    "service": "event-queue",
+    "title": "Queue lag after producer traffic burst",
+    "occurred_at": "2026-02-28T14:55:00Z",
+    "severity": "SEV3",
+    "symptoms": ["consumer lag increasing", "producer volume sharply increased across partitions"],
+    "root_cause": "A backfill job produced events faster than the consumer group could process them.",
+    "resolution_steps": ["Identified the backfill producer and its rate.", "Owner paused the backfill using its supported controls.", "Resumed at a rate aligned with consumer capacity."]
+  },
+  {
+    "id": "INC-025",
+    "service": "notifications-worker",
+    "title": "Email delivery failures from provider throttling",
+    "occurred_at": "2026-11-22T13:10:00Z",
+    "severity": "SEV2",
+    "symptoms": ["email delivery failures", "provider rate-limit responses"],
+    "root_cause": "A campaign exceeded the messaging provider's per-account sending quota.",
+    "resolution_steps": ["Confirmed provider rate-limit responses and send volume.", "Campaign owner paused the scheduled burst.", "Resumed within the approved quota after provider confirmation."]
+  },
+  {
+    "id": "INC-026",
+    "service": "notifications-worker",
+    "title": "Worker restarts from gradual memory leak",
+    "occurred_at": "2026-09-30T18:00:00Z",
+    "severity": "SEV2",
+    "symptoms": ["worker memory increasing over time", "worker restarts or out-of-memory events"],
+    "root_cause": "A template-rendering dependency retained buffers during long-lived worker processes.",
+    "resolution_steps": ["Compared memory by worker age and version.", "Rolled back the affected dependency release.", "Added a soak test for long-lived rendering."]
+  },
+  {
+    "id": "INC-027",
+    "service": "notifications-worker",
+    "title": "Delivery errors after notification template rollout",
+    "occurred_at": "2026-08-12T09:35:00Z",
+    "severity": "SEV3",
+    "symptoms": ["email delivery failures", "template rendering errors after deployment"],
+    "root_cause": "A template rollout referenced a missing localization key and caused worker-side render failures.",
+    "resolution_steps": ["Correlated render errors with the template release.", "Rolled back the affected template.", "Added localization-key validation to publishing."]
+  },
+  {
+    "id": "INC-028",
+    "service": "notifications-worker",
+    "title": "Notification backlog from shared queue lag",
+    "occurred_at": "2026-06-20T16:25:00Z",
+    "severity": "SEV2",
+    "symptoms": ["notification backlog increasing", "shared event-queue consumer lag"],
+    "root_cause": "A shared event-queue partition imbalance delayed notification events along with other consumers.",
+    "resolution_steps": ["Confirmed notification delay matched shared partition lag.", "Queue on-call rebalanced broker leadership.", "Verified notification backlog drained."]
+  },
+  {
+    "id": "INC-029",
+    "service": "notifications-worker",
+    "title": "Email failures from provider DNS resolution errors",
+    "occurred_at": "2026-04-03T05:40:00Z",
+    "severity": "SEV2",
+    "symptoms": ["email delivery failures", "provider hostname resolution errors"],
+    "root_cause": "A resolver configuration change prevented workers in one zone from resolving the provider endpoint.",
+    "resolution_steps": ["Compared DNS resolution by worker zone.", "Network on-call reverted the resolver change.", "Verified successful provider connections in every zone."]
+  },
+  {
+    "id": "INC-030",
+    "service": "notifications-worker",
+    "title": "Notification retries from provider rate-limit change",
+    "occurred_at": "2026-02-06T11:50:00Z",
+    "severity": "SEV3",
+    "symptoms": ["email delivery failures", "provider rate-limit responses after quota policy change"],
+    "root_cause": "The provider lowered the account quota, but the worker still used its previous send-rate configuration.",
+    "resolution_steps": ["Confirmed the provider quota change with the messaging owner.", "Adjusted the configured send rate through the normal change process.", "Verified retries drained without exceeding the new quota."]
+  }
+]
