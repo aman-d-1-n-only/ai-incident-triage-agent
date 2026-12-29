@@ -23,6 +23,10 @@ incidents, suggested steps, cited document IDs, confidence, and an explicit
 - The assistant will not execute a fix or change production systems.
 - The assistant will not replace the on-call engineer's judgment or make the final incident decision.
 
+## Synthetic data
+
+The runbooks in `data/runbooks.json` are fictional examples created for this project. They cover five services and include a few explicitly outdated documents so triage must consider document freshness as well as symptom similarity.
+
 ## Data contracts
 
 Pydantic models define the shape and basic validity rules for each record:

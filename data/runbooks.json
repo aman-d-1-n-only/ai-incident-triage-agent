@@ -1,0 +1,137 @@
+[
+  {
+    "id": "RB-PAY-01",
+    "service": "payments-api",
+    "title": "Investigate payment latency and database pool waits",
+    "status": "current",
+    "updated_at": "2026-10-14T12:00:00Z",
+    "symptoms": ["payment request latency above baseline", "database pool wait time elevated"],
+    "steps": ["Check pool utilization and wait time by instance.", "Compare active connections with the configured pool limit.", "If one instance is leaking connections, take no action without the payments on-call; collect its instance ID and escalate."]
+  },
+  {
+    "id": "RB-PAY-02",
+    "service": "payments-api",
+    "title": "Check downstream processor timeouts",
+    "status": "current",
+    "updated_at": "2026-09-22T09:30:00Z",
+    "symptoms": ["payment request latency above baseline", "processor timeout rate elevated"],
+    "steps": ["Inspect processor latency and timeout metrics.", "Compare failures by processor and region.", "Use the approved secondary processor only if the incident commander authorizes the switch."]
+  },
+  {
+    "id": "RB-PAY-03",
+    "service": "payments-api",
+    "title": "Legacy payment retry procedure",
+    "status": "outdated",
+    "updated_at": "2023-02-10T10:00:00Z",
+    "symptoms": ["duplicate payment attempts", "retry count above baseline"],
+    "steps": ["This retry worker was retired; do not use these instructions as an active procedure.", "Do not manually replay transactions.", "Check the current payments documentation or contact the payments on-call."]
+  },
+  {
+    "id": "RB-AUTH-01",
+    "service": "auth-service",
+    "title": "Validate signing key and token issuer",
+    "status": "current",
+    "updated_at": "2026-11-03T08:00:00Z",
+    "symptoms": ["token validation failures", "issuer or signing-key error"],
+    "steps": ["Check active and published signing-key IDs.", "Compare token key ID with the issuer's published key set.", "Page the identity on-call; key rotation must follow the approved key-management procedure."]
+  },
+  {
+    "id": "RB-AUTH-02",
+    "service": "auth-service",
+    "title": "Investigate identity-provider timeouts",
+    "status": "current",
+    "updated_at": "2026-08-19T16:45:00Z",
+    "symptoms": ["login failures", "identity-provider request timeouts"],
+    "steps": ["Check provider health and request latency by region.", "Compare auth-service errors with provider status signals.", "Do not disable authentication checks; escalate to the identity-provider owner."]
+  },
+  {
+    "id": "RB-AUTH-03",
+    "service": "auth-service",
+    "title": "Investigate intermittent token validation failures",
+    "status": "current",
+    "updated_at": "2026-10-08T12:00:00Z",
+    "symptoms": ["intermittent token validation failures", "token cache inconsistency"],
+    "steps": ["Check whether the affected tokens share an issuer or key ID.", "Compare errors across auth-service instances.", "Escalate to the identity on-call before changing key or cache configuration."]
+  },
+  {
+    "id": "RB-RED-01",
+    "service": "redis-cache",
+    "title": "Diagnose Redis memory pressure and evictions",
+    "status": "current",
+    "updated_at": "2026-07-11T11:20:00Z",
+    "symptoms": ["Redis memory utilization high", "key eviction rate increased"],
+    "steps": ["Check used memory, maxmemory, and eviction metrics.", "Identify key prefixes with unexpected growth using approved read-only metrics.", "Do not flush the cache; page the cache owner and assess application impact."]
+  },
+  {
+    "id": "RB-RED-02",
+    "service": "redis-cache",
+    "title": "Investigate Redis node and network errors",
+    "status": "current",
+    "updated_at": "2026-05-27T14:10:00Z",
+    "symptoms": ["Redis connection errors", "timeouts across multiple clients"],
+    "steps": ["Compare connection errors by node and availability zone.", "Check node health and network retransmits.", "Escalate to the cache and network on-call before failing over."]
+  },
+  {
+    "id": "RB-RED-03",
+    "service": "redis-cache",
+    "title": "Legacy Redis failover checklist",
+    "status": "outdated",
+    "updated_at": "2023-05-16T09:00:00Z",
+    "symptoms": ["Redis replica lag", "failover appears stuck"],
+    "steps": ["This cluster now uses managed failover; manual promotion steps are unsafe.", "Check managed-cluster events and page the cache owner.", "Do not promote a replica using the commands in this legacy checklist."]
+  },
+  {
+    "id": "RB-QUE-01",
+    "service": "event-queue",
+    "title": "Find poison-message retry loops",
+    "status": "current",
+    "updated_at": "2026-10-02T10:00:00Z",
+    "symptoms": ["consumer lag increasing", "one message repeatedly retried"],
+    "steps": ["Compare retry counts and message IDs across consumers.", "Inspect the failing payload using approved redacted tooling.", "Quarantine a message only through the dead-letter workflow and notify its owner."]
+  },
+  {
+    "id": "RB-QUE-02",
+    "service": "event-queue",
+    "title": "Investigate broker partition imbalance",
+    "status": "current",
+    "updated_at": "2026-09-15T13:00:00Z",
+    "symptoms": ["consumer lag increasing", "partition traffic uneven"],
+    "steps": ["Compare lag and throughput per partition.", "Check leader distribution and broker health.", "Escalate before changing partition assignments."]
+  },
+  {
+    "id": "RB-QUE-03",
+    "service": "event-queue",
+    "title": "Legacy consumer restart procedure",
+    "status": "outdated",
+    "updated_at": "2022-08-08T08:00:00Z",
+    "symptoms": ["consumer lag increasing", "consumer group appears stalled"],
+    "steps": ["The consumer deployment model changed; do not restart all consumers using this checklist.", "Check per-partition lag.", "Contact the queue on-call for the current deployment procedure."]
+  },
+  {
+    "id": "RB-NOT-01",
+    "service": "notifications-worker",
+    "title": "Investigate email-provider throttling",
+    "status": "current",
+    "updated_at": "2026-11-12T15:00:00Z",
+    "symptoms": ["email delivery failures", "provider rate-limit responses"],
+    "steps": ["Check provider response codes and per-account send rate.", "Compare rejection rate with the configured sending quota.", "Page the messaging owner; do not increase send rate or rotate accounts to bypass a provider limit."]
+  },
+  {
+    "id": "RB-NOT-02",
+    "service": "notifications-worker",
+    "title": "Check notification worker memory growth",
+    "status": "current",
+    "updated_at": "2026-08-04T10:00:00Z",
+    "symptoms": ["worker memory increasing over time", "worker restarts or out-of-memory events"],
+    "steps": ["Compare memory by worker age and deployment version.", "Check restart and out-of-memory events.", "Follow the standard change process for any rollback; first confirm the affected version with the messaging owner."]
+  },
+  {
+    "id": "RB-NOT-03",
+    "service": "notifications-worker",
+    "title": "Check notification queue backlog",
+    "status": "current",
+    "updated_at": "2026-06-30T09:30:00Z",
+    "symptoms": ["notification backlog increasing", "email queue delivery delayed"],
+    "steps": ["Compare notification delay with shared event-queue consumer lag.", "Check worker health and per-partition consumption.", "Escalate to the messaging and queue on-call before replaying or draining messages."]
+  }
+]
