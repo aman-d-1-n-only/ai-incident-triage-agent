@@ -73,6 +73,11 @@ responses can be caught by the application.
 
 `src/incident_triage/ingest.py` turns each runbook and incident into one whole search document; these short documents are not chunked. The searchable text contains the title, service, symptoms, and runbook steps or incident cause and resolution. Metadata keeps the document ID, type, service, and status. Runbook status is preserved (`current` or `outdated`); past incident records use `resolved`.
 
+## Keyword retrieval
+
+`BM25Retriever` ranks whole documents by token overlap with an alert. It
+lowercases and tokenizes text before indexing; the shared alert query includes only service, summary, symptoms, and metrics. Results contain document IDs and BM25 scores. BM25 scores are ranking signals, not confidence probabilities.
+
 ## Validation
 
 Python 3.11 or newer is required. The project development version is recorded
