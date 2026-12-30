@@ -78,6 +78,14 @@ responses can be caught by the application.
 `BM25Retriever` ranks whole documents by token overlap with an alert. It
 lowercases and tokenizes text before indexing; the shared alert query includes only service, summary, symptoms, and metrics. Results contain document IDs and BM25 scores. BM25 scores are ranking signals, not confidence probabilities.
 
+## Embedding retrieval
+
+`EmbeddingRetriever` uses the local `BAAI/bge-small-en-v1.5` model (384-
+dimensional vectors; 512-token input limit) and NumPy cosine similarity.
+Weights download once; inference runs locally without an API key or vector
+database. Longer inputs are truncated; ingestion does not yet detect or chunk
+them.
+
 ## Validation
 
 Python 3.11 or newer is required. The project development version is recorded
