@@ -69,6 +69,10 @@ Pydantic models define the shape and basic validity rules for each record:
 Pydantic validates records against these contracts so malformed inputs and
 responses can be caught by the application.
 
+## Document ingestion
+
+`src/incident_triage/ingest.py` turns each runbook and incident into one whole search document; these short documents are not chunked. The searchable text contains the title, service, symptoms, and runbook steps or incident cause and resolution. Metadata keeps the document ID, type, service, and status. Runbook status is preserved (`current` or `outdated`); past incident records use `resolved`.
+
 ## Validation
 
 Python 3.11 or newer is required. The project development version is recorded
