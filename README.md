@@ -86,6 +86,35 @@ Weights download once; inference runs locally without an API key or vector
 database. Longer inputs are truncated; ingestion does not yet detect or chunk
 them.
 
+### Baseline retrieval evaluation
+
+Run `PYTHONPATH=src python evals/run_retrieval.py` to reproduce the comparison. It evaluates the 20 answerable alerts; the 5 unanswerable alerts are excluded because they have no relevant documents to retrieve. Recall@5 is averaged per alert (relevant documents found divided by relevant documents labeled), and MRR is the average reciprocal rank of the first relevant result. Outdated rate is the share of answerable alerts whose top five contain at least one outdated runbook.
+
+| Retriever | Recall@5 | MRR | Outdated rate |
+| --- | ---: | ---: | ---: |
+| BM25 | 82.5% | 0.838 | 15.0% |
+| Embeddings | 95.0% | 0.925 | 45.0% |
+
+The embedding model retrieves more relevant documents overall, but its higher outdated rate shows that semantic similarity alone does not ensure safe, current guidance.
+
+Three retrieval failures illustrate the tradeoffs:
+
+- `EVAL-001`: BM25 misses both relevant documents. The alert says “provider,”
+  “acquirer,” and “504,” while those documents use “processor”; keyword
+  matching does not bridge the vocabulary difference. Embeddings retrieve
+  both relevant documents for this alert.
+- `EVAL-002`: BM25 finds the matching incident first but misses the relevant
+  runbook. The alert describes waiting for a “database slot” and a
+  “connection-acquire” histogram, while the runbook says “database pool wait.”
+  Different wording affects lexical ranking even when the symptoms overlap.
+- `EVAL-016`: BM25 finds `RB-QUE-01` at rank 5, while embeddings miss both
+  labeled documents and place outdated `RB-QUE-03` in the top five. The stale
+  runbook's generic consumer-lag wording is semantically close, but similarity
+  does not account for freshness.
+
+These are small synthetic-baseline results, not production quality claims.
+They measure document retrieval only, not the accuracy of a generated triage answer.
+
 ## Validation
 
 Python 3.11 or newer is required. The project development version is recorded
